@@ -7,9 +7,10 @@ $ip_add = $_SERVER['REMOTE_ADDR'];
 $userid = isset($_SESSION['UserId']) ? $_SESSION['UserId'] : NULL;
 
 $token = isset($_GET['token']) ? $_GET['token'] : NULL;
+$warehouse_id = isset($_GET['warehouse_id']) ? $_GET['warehouse_id'] : NULL;
 $httpReferer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '#';
 
-$itemDetails = $obj->details_by_cond("tbl_stock_item", "item_id='$token'");
+$itemDetails = $obj->details_by_cond("tbl_stock_item", "item_id='$token' AND warehouse_id='$warehouse_id'");
 
 // ========== Delete Function Start =================
     if ($obj->userWorkPermission($acc, 'delete')) {
@@ -81,17 +82,28 @@ if ($itemDetails) {
                             $item_id = $itemDetails['item_id'];
                             $out = $obj->get_total_stock_out($item_id);
                             $in = $obj->get_total_stock_in($item_id);
-                            $qty = $in-$out;
+                            
+                            $itemprice = "SELECT SUM(item_price) as total FROM `tbl_stock_item` WHERE item_id='$item_id' AND warehouse_id='$warehouse_id'";
+                            $totalItemPrise = $obj->raw_sql($itemprice);
+
+                            $itemInQty = "SELECT SUM(item_qty) as total_qty FROM `tbl_stock` WHERE item_id='$item_id' AND status = 1 AND warehouse_id='$warehouse_id'";
+                            $totalItemInQty = $obj->raw_sql($itemInQty);
+
+                            $itemOutQty = "SELECT SUM(item_qty) as total_qty FROM `tbl_stock` WHERE item_id='$item_id' AND status = 0 AND warehouse_id='$warehouse_id'";
+                            $totalItemOutQty = $obj->raw_sql($itemOutQty);
+
+
+                            $qty = (int)$totalItemInQty[0]['total_qty'] -  (int)$totalItemOutQty[0]['total_qty'];
                             ?>
 
                             <tr>
                                 <td class="text-center"><?php echo isset($itemDetails['item_id']) ? $itemDetails['item_id'] : NULL; ?></td>
                                 <td class="text-center"><?php echo isset($itemDetails['item_name']) ? $itemDetails['item_name'] : NULL; ?></td>
-                                <td class="text-center"><?php echo  $itemDetails['item_price']* $qty ?></td>
+                                <td class="text-center"><?php echo  !empty($totalItemPrise) ? (int)$totalItemPrise[0]['total'] : 0; ?></td>
                                 
-                              <td class="text-center"><?php echo $in ; ?> <?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $itemDetails['item_id'] . ""); echo $item['unit'];
+                                <td class="text-center"><?php echo  !empty($totalItemInQty) ? (int)$totalItemInQty[0]['total_qty'] : 0; ?> <?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $itemDetails['item_id'] . ""); echo $item['unit'];
                                 ?></td>
-                                <td class="text-center"><?php echo isset($out) ? $out : 0; ?> <?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $itemDetails['item_id'] . ""); echo $item['unit'];
+                                <td class="text-center"><?php echo  !empty($totalItemOutQty) ? (int)$totalItemOutQty[0]['total_qty'] : 0; ?> <?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $itemDetails['item_id'] . ""); echo $item['unit'];
                                 ?></td>
                                 <td class="text-center"><?php echo $qty ; ?> <?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $itemDetails['item_id'] . ""); echo $item['unit'];
                                 ?>
@@ -128,7 +140,7 @@ if ($itemDetails) {
                     <?php
                     $i = 0;
                     $totalin = 0;
-                    foreach ($obj->view_all_by_cond("tbl_stock", "item_id='$token' AND status='1' order by id") as $item_info) {
+                    foreach ($obj->view_all_by_cond("tbl_stock", "item_id='$token' AND status='1' AND warehouse_id='$warehouse_id' order by id") as $item_info) {
                         extract($item_info);
                         $i++;
                         $totalin += $item_info['item_qty'];
@@ -203,7 +215,7 @@ if ($itemDetails) {
                     <?php
                     $i = 0;
                     $totalin = 0;
-                    foreach ($obj->view_all_by_cond("tbl_stock", "item_id='$token' AND status='0' AND item_qty>'0' order by id") as $item_info) {
+                    foreach ($obj->view_all_by_cond("tbl_stock", "item_id='$token' AND status='0' AND warehouse_id='$warehouse_id' AND item_qty!='0' order by id") as $item_info) {
                         extract($item_info);
                         $i++;
                         $totalin += $item_info['item_qty'];
@@ -213,7 +225,7 @@ if ($itemDetails) {
                             <td style="text-align: center;"><?php echo date("d-m-Y", strtotime(isset($item_info['entry_date']) ? $item_info['entry_date'] : "2016-02-1")); ?></td>
                             <td style="text-align: center;"><?php
                                     $userData = $obj->details_by_cond('tbl_agent', "ag_id = " . $item_info['ag_id'] . "");
-                                    echo $userData['ag_name'];
+                                    echo $userData['ag_name'] ?? 'N/A';
                                     ?>
                             </td>
                             <td style="text-align: center;"><?php echo isset($item_info['item_qty']) ? $item_info['item_qty'] : NULL; ?><?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $itemDetails['item_id'] . ""); echo $item['unit'];

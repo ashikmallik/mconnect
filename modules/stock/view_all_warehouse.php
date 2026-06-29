@@ -16,6 +16,9 @@ if(isset($_POST['warehouseTransferSubmit'])){
 
     $available_qty = $in - $out;
 
+    $stock_itemDetails = $obj->details_by_cond("tbl_stock_item", "item_id='$item_id'");
+    $itemDetails = $obj->details_by_cond("tbl_item", "item_id='$item_id'");
+
     if($qty <= $available_qty){
 
         // Source Warehouse Stock Out
@@ -43,6 +46,19 @@ if(isset($_POST['warehouseTransferSubmit'])){
         ];
 
         $obj->Insert_data('tbl_stock',$form_data);
+
+
+        $form_data = array(
+        'item_id'    => $item_id,
+        'warehouse_id' => $to_warehouse,
+        'cat_id'       => $stock_itemDetails['cat_id'] ?? '',
+        'unit'         => $itemDetails['unit'] ?? '',
+        'item_qty'     => $qty,
+        'item_price'   => $itemDetails['item_price'] ?? '',
+        'created_by'   => $userid
+    );
+
+    $service_add = $obj->Insert_data("tbl_stock_item", $form_data);
 
         echo "<script>window.location='?q=view_all_warehouse';</script>";
 
@@ -240,6 +256,7 @@ if (isset($_POST['warehouseAddSubmit'])) {
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4 class="modal-title">Warehouse Transfer</h4>
                 </div>
+                <input type="hidden" name="cat_id" id="hidden_cat_id" value="">
 
                 <div class="modal-body">
 
@@ -340,6 +357,14 @@ $('#transfer_item_id').change(function(){
 });
 
 
+$('#transfer_item_id').change(function(){
+    var selectedOption = $(this).find(':selected');
+    var cat_id  = selectedOption.data('cat-id');
+    // console.log("Category ID:", cat_id);
+    
+    // Hidden field এ রাখতে চাইলে
+    $('#hidden_cat_id').val(cat_id);
+});
 </script>
 
 

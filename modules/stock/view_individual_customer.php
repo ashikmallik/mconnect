@@ -77,7 +77,7 @@ if ($itemDetails) {
                         <tr>
                             <td style="text-align: center;"><?php echo $i; ?></td>
                             <td style="text-align: center;"><?php
-                                    $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $item_info['item_id'] . "");
+                                    $item = $obj->details_by_cond('tbl_item', "item_id = " . $item_info['item_id'] . "");
                                     echo $item['item_name'];
                                     ?>
                             </td>

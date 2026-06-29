@@ -73,6 +73,7 @@ if ($obj->userWorkPermission($acc, 'delete')) {
                     <th>Date</th>
                     <th>Stock Name</th>
                     <th>Quantity</th>
+                    <th>Description</th>
                     <th>Added By</th>
                     <th>Action</th>
                 </tr>
@@ -94,7 +95,7 @@ if ($obj->userWorkPermission($acc, 'delete')) {
                     $i++;
                     $totalQty += intval($value['item_qty']);
 
-                    $item   = $obj->details_by_cond('tbl_stock_item', "item_id = " . (int)$value['item_id']);
+                    $item   = $obj->details_by_cond('tbl_item', "item_id = " . (int)$value['item_id']);
                     $whData = $obj->details_by_cond('tbl_warehouse', "warehouse_id = " . (int)$value['warehouse_id']);
                 ?>
                     <tr>
@@ -103,6 +104,7 @@ if ($obj->userWorkPermission($acc, 'delete')) {
                         <td><?php echo date("d-m-Y", strtotime($value['entry_date'] ?? '2016-02-01')); ?></td> 
                         <td><?php echo isset($item['item_name']) ? $item['item_name'] : ''; ?></td>
                         <td><?php echo $value['item_qty']; ?> <?php echo isset($item['unit']) ? $item['unit'] : ''; ?></td>
+                        <td><?php echo isset($value['description']) ? $value['description'] : ''; ?></td>
                         <td class="text-center">
                             <?php
                             $userData = $obj->details_by_cond('_createuser', "UserId = " . (int)$value['added_by']);

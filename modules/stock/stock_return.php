@@ -59,13 +59,13 @@ if (isset($_POST['update'])) {
 
                 <div class="form-group">
                     <label>Stock Name</label>
-                    <input value="<?php $item = $obj->details_by_cond('tbl_stock_item', "item_id = " . $details['item_id'] . ""); echo $item['item_name']; ?>" type="text" class="form-control" id="ResponsiveTitle" readonly >
+                    <input value="<?php $item = $obj->details_by_cond('tbl_item', "item_id = " . $details['item_id'] . ""); echo $item['item_name']; ?>" type="text" class="form-control" id="ResponsiveTitle" readonly >
 
                     
                 </div>
                 <div class="form-group">
                     <label>Customer</label>
-                    <input value="<?php $item = $obj->details_by_cond('tbl_agent', "ag_id = " . $details['ag_id'] . ""); echo $item['ag_name']; ?>" type="text" class="form-control" id="ResponsiveTitle" readonly >
+                    <input value="<?php $customer = $obj->details_by_cond('tbl_agent', "ag_id = " . $details['ag_id'] . ""); echo $customer['link_name']; ?>" type="text" class="form-control" id="ResponsiveTitle" readonly >
                 </div>
                 <div class="form-group">
                     <label>Available Qty</label>

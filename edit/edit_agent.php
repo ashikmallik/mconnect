@@ -121,91 +121,7 @@ if ($ty == 'SA' || $obj->userWorkPermission($acc,'edit')) {
 /*Changes Bill Collection*/
         $preAgentData = $obj->details_by_cond('tbl_agent', "ag_id = $token");
 
-        // if ( ($preAgentData['taka'] != $taka)) {
-
-        //     if($preAgentData['entry_date'] != date('Y-m-d', strtotime('first day of this month')) && $agent['pay_status'] == 0)
-        //     {
-
-        //          $dueForThisUser = $bill->get_customer_only_total_dues($token, $taka);
-        //          if($taka > $preAgentData['taka'])
-        //          {
-        //             $dueForThisUser = $dueForThisUser - ($taka - $preAgentData['taka']);
-        //          }
-        //          if($taka < $preAgentData['taka'])
-        //          {
-        //             $dueForThisUser = $dueForThisUser + ($preAgentData['taka'] - $taka);
-                    
-        //          }
-        //         $billAmountChangeData = $obj->details_by_cond('tbl_bill_amount_change', 'agent_id = ' . $token . '');
-
-        //         $form_data_for_tbl_bill = array(
-        //             'bill_amount' => $taka,
-        //             'agent_id' => $token,
-        //             'previous_bill_amount' => $preAgentData['taka'],
-        //             'dueTillEdit' => $dueForThisUser,
-        //             'created_at' => date('Y-m-d', strtotime('first day of last month')),
-        //         );
-
-        //         $existTblBillAmountChangeSameDate = $obj->Total_Count('tbl_bill_amount_change', "agent_id = '$token' AND created_at = '" . date('Y-m-d', strtotime('first day of last month')) . "'");
-
-        //         if ($existTblBillAmountChangeSameDate == 0) {
-
-        //             $bill_amount_change = $obj->Reg_user_cond("tbl_bill_amount_change", $form_data_for_tbl_bill, " ");
-        //         } else {
-        //             $form_data_for_update = array(
-        //                 'bill_amount' => $taka,
-        //                 'dueTillEdit' => $dueForThisUser,
-        //             );
-
-        //             $bill_amount_update = $obj->Update_data("tbl_bill_amount_change", $form_data_for_update, "WHERE agent_id = '$token' AND created_at = '" . date('Y-m-d', strtotime('first day of last month')) . "'");
-        //         }
-
-        //     }
-
-        //     if($preAgentData['entry_date'] != date('Y-m-d', strtotime('first day of this month')) && $agent['pay_status'] != 0){
-
-        //         $dueForThisUser = $bill->get_customer_only_total_dues($token, $taka);
-
-        //         $billAmountChangeData = $obj->details_by_cond('tbl_bill_amount_change', 'agent_id = ' . $token . '');
-
-        //         $form_data_for_tbl_bill = array(
-        //             'bill_amount' => $taka,
-        //             'agent_id' => $token,
-        //             'previous_bill_amount' => $preAgentData['taka'],
-        //             'dueTillEdit' => $dueForThisUser,
-        //             'created_at' => date('Y-m-d', strtotime('first day of last month')),
-        //         );
-
-        //         $existTblBillAmountChangeSameDate = $obj->Total_Count('tbl_bill_amount_change', "agent_id = '$token' AND created_at = '" . date('Y-m-d', strtotime('first day of last month')) . "'");
-
-        //         if ($existTblBillAmountChangeSameDate == 0) {
-
-        //             $bill_amount_change = $obj->Reg_user_cond("tbl_bill_amount_change", $form_data_for_tbl_bill, " ");
-        //         } else {
-        //             $form_data_for_update = array(
-        //                 'bill_amount' => $taka,
-        //                 'dueTillEdit' => $dueForThisUser,
-        //             );
-
-        //             $bill_amount_update = $obj->Update_data("tbl_bill_amount_change", $form_data_for_update, "WHERE agent_id = '$token' AND created_at = '" . date('Y-m-d', strtotime('first day of last month')) . "'");
-        //         }
-        //     }
-        // }
-        /*End Changes Bill Collection*/
-
-        // if previous due is more then zero then client already have previous due so update it
-        // if not, check its not zero if so leave it.
-        // if input not zero then create previous due entry in database table.
-
-        
-
-        // handle client had Connection Charge Due and Running month due
-
-      /* $form_data_tbl_due = array(
-            'connection_charge_due' => $connection_charge_due_have,
-            'running_month_due' => $running_month_due_have,
-            'entry_by' => $userid,
-        );*/
+    
 
         
 
@@ -357,10 +273,7 @@ if ($ty == 'SA' || $obj->userWorkPermission($acc,'edit')) {
                     <label>Customer Latitude/Longitude</label>
                     <input   type="text" name="cus_lat" value="<?php echo $agent['customar_latitude'] ? $agent['customar_latitude'] : NULL; ?>" class="form-control">
                 </div>
-                <!--<div class="form-group">-->
-                <!--    <label>Customer Longitude</label>-->
-                <!--    <input   type="text" name="customar_longitude" value="<?php echo $agent['customar_longitude'] ? $agent['customar_longitude'] : NULL; ?>" class="form-control">-->
-                <!--</div>-->
+
                 <div class="form-group">
                     <label>BTS Latitude/longitude</label>
                     <input   type="text" name="bts_lat_long" value="<?php echo $agent['bts_lat_long'] ? $agent['bts_lat_long'] : NULL; ?>" class="form-control">
@@ -384,24 +297,6 @@ if ($ty == 'SA' || $obj->userWorkPermission($acc,'edit')) {
 
             <div class="col-md-6">
                         
-                        
-          
-                            <!--<div class="form-group">-->
-                            <!--        <label>Share With Link</label>-->
-                                    <?php 
-                                        // $linkShare = array_map('trim', explode(",", $agent['share_link']));
-                                    ?>
-                                    
-                                    <!--<select class="form-control" name="link_share[]" multiple>-->
-                                    <!--    <option value=""></option>-->
-                                    <!--    <?php foreach ($obj->view_all('tbl_agent') as $singleUser) { ?>-->
-                                    <!--        <option value="<?php echo trim($singleUser['link_name']); ?>" -->
-                                    <!--            <?php echo in_array(trim($singleUser['link_name']), $linkShare) ? 'selected' : '' ?>>-->
-                                    <!--            <?php echo $singleUser['link_name']; ?>-->
-                                    <!--        </option>-->
-                                    <!--    <?php } ?>-->
-                                    <!--</select>-->
-                            <!--</div>-->
                             
                             <div class="form-group">
                                 <label>Impact Link</label>
@@ -471,29 +366,6 @@ if ($ty == 'SA' || $obj->userWorkPermission($acc,'edit')) {
                                 </div>
                             </div>
                         </div>
-
-
-                        <!-- <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Running Month Amount Due</label>
-                                    <div class="input-group">
-                                        <input value="<?php echo isset($runningMonthConnectinChargeDue['running_month_due']) ? $runningMonthConnectinChargeDue['running_month_due'] : null; ?>" type="number" name="running_month_due_have"     class="form-control">
-                                        <span class="input-group-addon">TK</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>Connection Charge Amount Due</label>
-                                    <div class="input-group">
-                                        <input value="<?php echo isset($runningMonthConnectinChargeDue['connection_charge_due']) ? $runningMonthConnectinChargeDue['connection_charge_due'] : null; ?>" type="number" name="connection_charge_due_have"   class="form-control">
-                                        <span class="input-group-addon">TK</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> -->
 
                         <div class="form-group">
                             <label>Connection Date</label>

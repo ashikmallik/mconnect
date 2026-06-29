@@ -26,13 +26,15 @@ if ($obj->userWorkPermission($acc, 'delete')) {
 if (isset($_POST['submit'])) {
     extract($_POST);
 
+    $itemDetails = $obj->details_by_cond("tbl_item", "item_id='$name'");
+
     $form_data = array(
-        'item_name'    => $name,
+        'item_id'    => $name,
         'warehouse_id' => $warehouse_id,
         'cat_id'       => $cat_id,
-        'unit'         => $unit,
+        'unit'         => $itemDetails['unit'] ?? '',
         'item_qty'     => $quantity,
-        'item_price'   => $price,
+        'item_price'   => $itemDetails['item_price'] ?? '',
         'created_by'   => $userid
     );
 
@@ -41,7 +43,7 @@ if (isset($_POST['submit'])) {
     $add_data = array(
         'item_qty'    => $quantity,
         'warehouse_id'=> $warehouse_id,
-        'item_id'     => $service_add,
+        'item_id'     => $name,
         'added_by'    => $userid,
         'entry_date'  => date("Y/m/d"),
         'status'      => 1
@@ -124,7 +126,7 @@ function numbersOnly(e) {
                             <th class="text-center">In Qty</th>
                             <th class="text-center">Out Qty</th>
                             <th class="text-center">Available</th>
-                            <th class="text-center">Stock Price</th>
+                        
                             <th class="text-center">Category</th>
                             <th class="text-center">Created By</th>
                             <th class="text-center">Action</th>
@@ -138,7 +140,7 @@ function numbersOnly(e) {
                     if (!empty($selected_warehouse)) {
                         $condition .= " AND warehouse_id = '$selected_warehouse'";
                     }
-                    $condition .= " ORDER BY warehouse_id, item_id DESC";
+                    $condition .= " GROUP BY item_id, warehouse_id ORDER BY warehouse_id, item_id DESC";
 
                     foreach ($obj->view_all_by_cond("tbl_stock_item", $condition) as $value) {
                         $i++;
@@ -151,24 +153,26 @@ function numbersOnly(e) {
 
                         $qty = $in - $out;
                         $price = $value['item_price'] * $qty;
-                        $total_price += $price;
+                        
 
                         $catData = $obj->details_by_cond('tbl_stock_category', "cat_id = " . $value['cat_id']);
                         $userData = $obj->details_by_cond('_createuser', "UserId = " . $value['created_by']);
                         $whData = $obj->details_by_cond('tbl_warehouse', "warehouse_id = " . $warehouse_id);
+                        $itemData = $obj->details_by_cond('tbl_item', "item_id = " . $item_id);
+                        // var_dump($itemData); 
                     ?>
                         <tr>
                             <td class="text-center"><?php echo $i; ?></td>
                             <td class="text-center"><?php echo $whData['warehouse_name']; ?></td>
                             <td class="text-center">
-                                <a href="?q=view_individual_item&token=<?php echo $item_id ?>">
-                                    <?php echo $value['item_name']; ?>
+                                <a href="?q=view_individual_item&token=<?php echo $item_id ?>&warehouse_id=<?php echo $warehouse_id ?>">
+                                    <?php echo $itemData['item_name']; ?>
                                 </a>
                             </td>
                             <td class="text-center"><?php echo $in; ?> <?php echo $value['unit']; ?></td>
                             <td class="text-center"><?php echo $out; ?> <?php echo $value['unit']; ?></td>
                             <td class="text-center"><?php echo $qty; ?> <?php echo $value['unit']; ?></td>
-                            <td class="text-center"><?php echo number_format($price); ?></td>
+                            
                             <td class="text-center"><?php echo $catData['cat_name']; ?></td>
                             <td class="text-center"><?php echo $userData['FullName']; ?></td>
                             <td class="text-center">
@@ -192,10 +196,6 @@ function numbersOnly(e) {
                         </tr>
                     <?php } ?>
 
-                    <tr>
-                        <td colspan="6" class="text-right"><b>Total Stock Price</b></td>
-                        <td colspan="4" class="text-left"><b><?php echo number_format($total_price); ?> TK</b></td>
-                    </tr>
                 </table>
             </div>
         </div>
@@ -217,12 +217,13 @@ function numbersOnly(e) {
                             <div class="form-group">
                                 <label>Warehouse</label>
                                 <select class="form-control" required="required" name="warehouse_id" id="status" style="width: 250px">
+                                    
                                     <?php
                                     $i = '0';
                                     foreach ($obj->view_all("tbl_warehouse") as $value) {
                                     $i++;
                                             ?>
-                                        <option></option>
+                                        
                                         <option value="<?php echo isset($value['warehouse_id']) ? $value['warehouse_id'] : NULL; ?>"><?php echo isset($value['warehouse_name']) ? $value['warehouse_name'] : NULL; ?></option>
                                             <?php
                                     }
@@ -238,7 +239,7 @@ function numbersOnly(e) {
                                     foreach ($obj->view_all("tbl_stock_category") as $value) {
                                         $i++;
                                         ?>
-                                        <option></option>
+                                        
                                         <option value="<?php echo isset($value['cat_id']) ? $value['cat_id'] : NULL; ?>"><?php echo isset($value['cat_name']) ? $value['cat_name'] : NULL; ?></option>
                                         <?php
                                     }
@@ -249,35 +250,22 @@ function numbersOnly(e) {
                             <div class="form-group">
                                 <label>Item Name</label>
                                 <select class="form-control" required="required" name="name" id="status" style="width: 250px">
+                                   
                                     <?php
                                     $i = '0';
                                     foreach ($obj->view_all("tbl_item") as $value) {
                                         $i++;
                                         ?>
-                                        <option></option>
+                                        
                                         <option value="<?php echo isset($value['item_id']) ? $value['item_id'] : NULL; ?>"><?php echo isset($value['item_name']) ? $value['item_name'] : NULL; ?></option>
                                         <?php
                                     }
                                     ?>
                                 </select>
                             </div>
-
-                            <div class="form-group">
-                                <label>Unit</label>
-                                <select class="form-control" required="required" name="unit" id="status" style="width: 250px">
-                                    <option></option>
-                                    <option>Meter</option>
-                                    <option>Pcs</option>
-                                </select>
-                            </div>
                             <div class="form-group">
                                 <label>Quantity</label>
                                 <input onkeypress="return numbersOnly(event)" required="required" type="text" name="quantity"
-                                       class="form-control" id="ResponsiveTitle">
-                            </div>
-                            <div class="form-group">
-                                <label>Price</label>
-                                <input onkeypress="return numbersOnly(event)" required="required" type="text" name="price"
                                        class="form-control" id="ResponsiveTitle">
                             </div>
                         </div>

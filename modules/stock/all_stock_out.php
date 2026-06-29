@@ -1,6 +1,7 @@
 <?php
 date_default_timezone_set('Asia/Dhaka');
 $date_time = date('Y-m-d g:i:sA');
+
 $ip_add = $_SERVER['REMOTE_ADDR'];
 $userid = isset($_SESSION['UserId']) ? $_SESSION['UserId'] : NULL;
 
@@ -11,12 +12,13 @@ $selected_warehouse = isset($_GET['warehouse_id']) ? $_GET['warehouse_id'] : '';
 if ($obj->userWorkPermission($acc, 'delete')) {
     if (isset($_GET['dltoken']) && !empty($_GET['dltoken'])) {
         $dltoken = $_GET['dltoken'];
-       
+        
         if ($obj->Delete_data("tbl_stock", "id='$dltoken'")) {
             $obj->notificationStore('Delete Successfull', 'success');
         } else {
             $obj->notificationStore('Sorry ! Delete Failed. Try Again');
         }
+
         $redirect = "?q=all_stock_out";
         if (!empty($selected_warehouse)) {
             $redirect .= "&warehouse_id=" . $selected_warehouse;
@@ -26,13 +28,15 @@ if ($obj->userWorkPermission($acc, 'delete')) {
     }
 }
 // ========== Delete Function End =================
+
 ?>
+
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.5.1/css/buttons.dataTables.min.css">
 
 <div class="row">
     <div class="col-md-12 bg-teal-800" style="margin-bottom: 15px; padding:10px 0px 3px 15px; font-size:16px; font-family:Lucida Sans Unicode;">
         <div class="col-md-4">
-            <b>Stock Out Information (Link Name Wise)</b>
+            <b>Stock Out Information</b>
         </div>
         <div class="col-md-3">
             <form method="get" style="margin:0;">
@@ -71,57 +75,69 @@ if ($obj->userWorkPermission($acc, 'delete')) {
                 <thead>
                 <tr>
                     <th>#</th>
-                    <th>Link Name</th>
-                    <th>Total Out Item Count</th>
-                    <th>Total Quantity</th>
                     <th>Warehouse</th>
-                   
+                    <th>Date</th>
+                    <th>Link Name</th>
+                    <th>Stock Name</th>
+                    <th>Quantity</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Action</th>
                 </tr>
                 </thead>
                 <?php
                 $i = 0;
+                $totalExpense = 0;
 
-                // Raw SQL দিয়ে Link Name Wise Summary
-                $sql = "SELECT 
-                            s.ag_id,
-                            a.link_name,
-                            a.ag_name,
-                            w.warehouse_name,
-                            COUNT(*) as total_count,
-                            SUM(s.item_qty) as total_qty,
-                            GROUP_CONCAT(s.id) as all_ids
-                        FROM tbl_stock s
-                        LEFT JOIN tbl_agent a ON a.ag_id = s.ag_id
-                        LEFT JOIN tbl_warehouse w ON w.warehouse_id = s.warehouse_id
-                        WHERE s.status = '0' AND s.item_qty > 0";
-
+                // Safe Condition
+                $condition = "status = '0' AND item_qty > 0";
                 if (!empty($selected_warehouse)) {
-                    $sql .= " AND s.warehouse_id = " . (int)$selected_warehouse;
+                    $condition .= " AND warehouse_id = " . (int)$selected_warehouse;
                 }
+                $condition .= " ORDER BY id DESC";
 
-                $sql .= " GROUP BY s.ag_id, a.link_name, a.ag_name, w.warehouse_name
-                          ORDER BY a.link_name ASC";
+                $expense_detail = $obj->view_all_by_cond("tbl_stock", $condition);
 
-                $link_wise_data = $obj->raw_sql($sql);
-
-                foreach ($link_wise_data as $row) {
+                foreach ($expense_detail as $value) {
                     $i++;
-                    $link_display = !empty($row['link_name']) ? $row['link_name'] : $row['ag_name'];
+                    $totalExpense += intval($value['item_qty']);
+
+                    $item   = $obj->details_by_cond('tbl_item', "item_id = " . (int)$value['item_id']);
+                    $tbl_stock_item   = $obj->details_by_cond('tbl_stock_item', "item_id = " . (int)$value['item_id']);
+                    $agent  = $obj->details_by_cond('tbl_agent', "ag_id = " . (int)$value['ag_id']);
+                    $whData = $obj->details_by_cond('tbl_warehouse', "warehouse_id = " . (int)$value['warehouse_id']);
+                    $cat    = $obj->details_by_cond('tbl_stock_category', "cat_id = " . (int)$tbl_stock_item['cat_id']);
                 ?>
                     <tr>
                         <td><?php echo $i; ?></td>
+                        <td><?php echo isset($whData['warehouse_name']) ? $whData['warehouse_name'] : 'N/A'; ?></td>
+                        <td><?php echo date("d-m-Y", strtotime($value['entry_date'] ?? "2016-02-01")); ?></td> 
                         <td>
-                            <a href="?q=view_individual_cus&token=<?php echo $row['ag_id']; ?>">
-                                <strong><?php echo htmlspecialchars($link_display); ?></strong>
+                            <a href="?q=view_individual_cus&token=<?php echo $value['ag_id']; ?>">
+                                <?php echo isset($agent['link_name']) ? $agent['link_name'] : (isset($agent['ag_name']) ? $agent['ag_name'] : ''); ?>
                             </a>
                         </td>
-                        <td class="text-center"><strong><?php echo $row['total_count']; ?></strong></td>
+                        <td><?php echo isset($item['item_name']) ? $item['item_name'] : ''; ?></td>
+                        <td><?php echo $value['item_qty']; ?> <?php echo isset($item['unit']) ? $item['unit'] : ''; ?></td>
+                        <td><?php echo isset($cat['cat_name']) ? $cat['cat_name'] : ''; ?></td>
+                        <td><?php echo isset($value['description']) ? $value['description'] : ''; ?></td>
                         <td class="text-center">
-                            <strong><?php echo number_format($row['total_qty']); ?></strong> 
-                            <small>pcs/meter</small>
+                            <div class="btn-group">
+                                <?php if ($obj->userWorkPermission($acc, 'edit')) { ?>
+                                    <a class="btn btn-xs btn-success"
+                                       href="?q=edit_stock_out&token=<?php echo $value['id']; ?>">
+                                        Edit <span class="glyphicon glyphicon-edit"></span>
+                                    </a>
+                                <?php } ?>
+                                <?php if ($obj->userWorkPermission($acc, 'delete')) { ?>
+                                    <a onclick="return confirm('Are You Sure To Delete This Stock Out?');"
+                                       href="?q=all_stock_out&dltoken=<?php echo $value['id']; ?>&warehouse_id=<?php echo $selected_warehouse; ?>"
+                                       class="btn btn-xs btn-danger">
+                                        Delete <span class="glyphicon glyphicon-remove"></span>
+                                    </a>
+                                <?php } ?>
+                            </div>
                         </td>
-                        <td><?php echo htmlspecialchars($row['warehouse_name'] ?? 'All'); ?></td>
-                        
                     </tr>
                 <?php } ?>
             </table>
@@ -134,7 +150,7 @@ $(document).ready(function () {
     $('#example').DataTable({
         dom: 'Bfrtip',
         buttons: ['print'],
-        order: [[1, 'asc']]   // Link Name ascending
+        order: [[2, 'desc']]   // Date column descending
     });
 });
 </script>
